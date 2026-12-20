@@ -1,0 +1,15 @@
+{
+  "name": "zeckit",
+  "version": "0.1.0",
+  "description": "Zcash developer toolkit: ZIP-321 payment URIs, ZIP-316 Unified Address and ZIP-320 TEX validation, a ZIP-321 conformance suite for any wallet, and a scanner for leaked Zcash keys and seed phrases.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "zeckit": "bin/zeckit.mjs" },
+  "main": "src/index.js",
+  "exports": { ".": "./src/index.js" },
+  "files": ["bin", "src", "vendor", "vectors", "index.html"],
+  "scripts": { "test": "node --test test/*.test.mjs", "scan": "node bin/zeckit.mjs scan .", "start": "node server.mjs", "conformance": "node bin/zeckit.mjs conformance" },
+  "engines": { "node": ">=18" },
+  "keywords": ["zcash", "zip-321", "zip-316", "zip-320", "unified-address", "secret-scanner", "cli"],
+  "dependencies": {}
+}

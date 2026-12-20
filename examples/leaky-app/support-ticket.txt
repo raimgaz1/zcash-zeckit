@@ -1,0 +1,4 @@
+Ticket #1832 (demo data, dummy keys, no funds)
+Customer: my wallet shows 0, here is my backup to help you debug:
+legal winner thank year wave sausage worth useful legal winner thank yellow
+Thanks!

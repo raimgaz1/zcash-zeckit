@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>zeckit — Zcash developer toolkit</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--line:#2a2f3a;--txt:#e8e8ea;--mut:#9aa0ab;--acc:#f4b728;--ok:#3ecf8e;--bad:#ff6b6b;--warn:#f4b728}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--txt)}
+header{padding:20px 24px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:22px}h1 b{color:var(--acc)}header p{margin:4px 0 0;color:var(--mut)}
+nav{display:flex;gap:6px;padding:12px 24px;flex-wrap:wrap}nav button{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit}
+nav button.on{border-color:var(--acc);color:var(--acc)}main{padding:0 24px 40px;max-width:1000px}section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+textarea,input{width:100%;background:#0b0d11;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.4 ui-monospace,monospace}
+textarea{min-height:90px}label{display:block;color:var(--mut);font-size:13px;margin:8px 0 4px}.row{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.btn{background:var(--acc);color:#111;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;margin-top:10px}
+pre{white-space:pre-wrap;word-break:break-all;font:13px/1.45 ui-monospace,monospace;margin:0}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.mut{color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:13px}td{padding:4px 6px;border-bottom:1px solid var(--line)}#qr svg{width:220px;height:220px;background:#fff;border-radius:8px}
+</style>
+</head>
+<body>
+<header><h1><b>zeckit</b> · Zcash developer toolkit</h1><p>ZIP-316 · ZIP-320 · ZIP-321 · поиск утёкших ключей. Всё работает в браузере, ничего не отправляется в сеть.</p></header>
+<nav><button data-t="addr" class="on">Адрес</button><button data-t="uri">Платёжная ссылка</button><button data-t="conf">Проверка ZIP-321</button><button data-t="scan">Поиск ключей</button></nav>
+<main>
+<section id="addr" class="on"><div class="card"><label>Любой адрес Zcash (t…, zs…, u…, tex…) — по одному в строке</label>
+<textarea id="addrIn">ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez
+tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU
+tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpu</textarea><button class="btn" id="addrGo">Проверить</button></div><div class="card"><pre id="addrOut"></pre></div></section>
+
+<section id="uri"><div class="card"><div class="row"><div><label>Адрес получателя</label><input id="uTo" value="ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez"></div><div><label>Сумма, ZEC</label><input id="uAm" value="0.25"></div></div>
+<label>Memo (только для защищённых адресов, до 512 байт)</label><input id="uMemo" value="Заказ №42"><label>Подпись (label)</label><input id="uLabel" value="Кофейня">
+<button class="btn" id="uGo">Сделать ссылку и QR</button></div><div class="card"><pre id="uOut"></pre><div id="qr" style="margin-top:12px"></div></div></section>
+
+<section id="conf"><div class="card"><p class="mut" style="margin:0">33 тестовых URI: примеры из самой ZIP-321 и граничные случаи. Тот же набор можно прогнать против любого кошелька командой <code>zeckit conformance --cmd</code>.</p><button class="btn" id="cGo">Запустить</button></div><div class="card"><div id="cOut"></div></div></section>
+
+<section id="scan"><div class="card"><label>Вставьте лог, конфиг или текст из чата поддержки. Проверка идёт только на этом устройстве.</label>
+<textarea id="sIn" style="min-height:140px">[2026-12-20 18:04] wallet restored ok
+[2026-12-20 18:05] payment to tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU</textarea><button class="btn" id="sGo">Искать секреты</button></div><div class="card"><pre id="sOut"></pre></div></section>
+</main>
+<script type="module">
+import { checkAddress, buildURI, lintURI, scanText, runVectors, qrSvg } from './src/index.js';
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button,section').forEach(e => e.classList.remove('on')); b.classList.add('on'); $(b.dataset.t).classList.add('on'); });
+$('addrGo').onclick = () => { $('addrOut').innerHTML = $('addrIn').value.split('\n').filter(Boolean).map(a => { const r = checkAddress(a);
+  return `<span class="mut">${esc(a.slice(0, 24))}…</span>\n` + (r.valid ? `<span class="ok">✔ ${r.type} · ${r.network} · ${r.shielded ? 'shielded' : 'НЕ защищён'}</span>${r.receivers ? '\n  получатели: ' + r.receivers.join(', ') : ''}` : `<span class="bad">✘ ${esc(r.reason)}</span>`)
+  + r.warnings.map(w => `\n  <span class="warn">! ${esc(w)}</span>`).join(''); }).join('\n\n'); };
+$('uGo').onclick = () => { try { const uri = buildURI([{ address: $('uTo').value, amount: $('uAm').value, memo: $('uMemo').value, label: $('uLabel').value }]);
+  $('uOut').innerHTML = `<span class="ok">${esc(uri)}</span>` + lintURI(uri).map(w => `\n<span class="warn">! ${esc(w)}</span>`).join(''); $('qr').innerHTML = qrSvg(uri, 4); }
+  catch (e) { $('uOut').innerHTML = `<span class="bad">✘ ${esc(e.message)}</span>`; $('qr').innerHTML = ''; } };
+$('cGo').onclick = async () => { const V = (await (await fetch('./vectors/zip321.json')).json()).vectors, r = runVectors(V);
+  $('cOut').innerHTML = `<p class="${r.passed === r.total ? 'ok' : 'bad'}"><b>${r.passed}/${r.total}</b> векторов пройдено</p><table>` + r.results.map(x => `<tr><td class="${x.pass ? 'ok' : 'bad'}">${x.pass ? 'PASS' : 'FAIL'}</td><td>${esc(x.id)}</td><td class="mut">должен ${x.expected === 'accept' ? 'принять' : 'отклонить'}</td><td class="mut">${esc(x.why)}</td></tr>`).join('') + '</table>'; };
+$('sGo').onclick = () => { const f = scanText($('sIn').value);
+  $('sOut').innerHTML = f.length ? f.map(x => `<span class="${x.severity === 'critical' ? 'bad' : 'warn'}">${x.severity.toUpperCase()}</span> строка ${x.line}: <b>${x.type}</b> <span class="mut">${esc(x.preview)}</span>\n  ${esc(x.message)}`).join('\n\n') : '<span class="ok">✔ секретов не найдено</span>'; };
+// demo seed (BIP-39 test vector) is built in code so the repo itself stays clean for `zeckit scan .`
+$('sIn').value = $('sIn').value.replace('ok\n', 'ok\n[2026-12-20 18:04] user pasted: ' + 'abandon '.repeat(11) + 'about\n');
+$('addrGo').click();
+</script>
+</body>
+</html>

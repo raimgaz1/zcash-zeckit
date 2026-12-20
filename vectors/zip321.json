@@ -1,0 +1,303 @@
+{
+ "description": "ZIP-321 payment request conformance vectors. valid=true means a conforming parser MUST accept, false means it MUST reject. 'expect' lists fields that must parse to these values.",
+ "networks": "testnet addresses except unified-memo (mainnet test vector address; no funds)",
+ "vectors": [
+  {
+   "id": "spec-valid-1",
+   "valid": true,
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=1&memo=VGhpcyBpcyBhIHNpbXBsZSBtZW1vLg&message=Thank%20you%20for%20your%20purchase",
+   "source": "ZIP-321 Examples",
+   "why": "single Sapling payment with memo and message",
+   "expect": [
+    {
+     "index": 0,
+     "amount": "1",
+     "memo": "This is a simple memo."
+    }
+   ]
+  },
+  {
+   "id": "spec-valid-2",
+   "valid": true,
+   "uri": "zcash:?address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount=123.456&address.1=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez&amount.1=0.789&memo.1=VGhpcyBpcyBhIHVuaWNvZGUgbWVtbyDinKjwn6aE8J-PhvCfjok",
+   "source": "ZIP-321 Examples",
+   "why": "transparent + Sapling, unicode memo",
+   "expect": [
+    {
+     "index": 0,
+     "amount": "123.456"
+    },
+    {
+     "index": 1,
+     "amount": "0.789",
+     "memo": "This is a unicode memo ✨🦄🏆🎉"
+    }
+   ]
+  },
+  {
+   "id": "spec-invalid-1",
+   "valid": false,
+   "uri": "zcash:?amount=3491405.05201255&address.1=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez&amount.1=5740296.87793245",
+   "source": "ZIP-321 Examples",
+   "why": "missing address for the payment without index"
+  },
+  {
+   "id": "spec-invalid-2",
+   "valid": false,
+   "uri": "zcash:?address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount=1&amount.1=2&address.2=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+   "source": "ZIP-321 Examples",
+   "why": "missing address.1"
+  },
+  {
+   "id": "spec-invalid-3",
+   "valid": false,
+   "uri": "zcash:?address.0=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez&amount.0=2",
+   "source": "ZIP-321 Examples",
+   "why": "paramindex with leading zero (.0)"
+  },
+  {
+   "id": "spec-invalid-4a",
+   "valid": false,
+   "uri": "zcash:?amount=1.234&amount=2.345&address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+   "source": "ZIP-321 Examples",
+   "why": "duplicate amount"
+  },
+  {
+   "id": "spec-invalid-4b",
+   "valid": false,
+   "uri": "zcash:?amount.1=1.234&amount.1=2.345&address.1=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+   "source": "ZIP-321 Examples",
+   "why": "duplicate amount.1"
+  },
+  {
+   "id": "spec-invalid-5a",
+   "valid": false,
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1%30",
+   "source": "ZIP-321 Examples",
+   "why": "percent-encoding inside amount"
+  },
+  {
+   "id": "spec-invalid-5b",
+   "valid": false,
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?%61mount=1",
+   "source": "ZIP-321 Examples",
+   "why": "percent-encoding inside parameter name"
+  },
+  {
+   "id": "spec-invalid-5c",
+   "valid": false,
+   "uri": "zcash:%74mEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1",
+   "source": "ZIP-321 Examples",
+   "why": "percent-encoding inside address"
+  },
+  {
+   "id": "spec-invalid-6",
+   "valid": false,
+   "uri": "zcash://tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1",
+   "source": "ZIP-321 Examples",
+   "why": "\"//\" authority is not allowed"
+  },
+  {
+   "id": "leading-zeros-amount",
+   "valid": true,
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=050",
+   "source": "ZIP-321 rules",
+   "why": "leading zeros in amount are allowed (= 50 ZEC)",
+   "expect": [
+    {
+     "index": 0,
+     "amount": "50"
+    }
+   ]
+  },
+  {
+   "id": "nine-decimals",
+   "valid": false,
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=0.123456789",
+   "source": "ZIP-321 rules",
+   "why": "more than 8 decimals"
+  },
+  {
+   "id": "over-21m",
+   "valid": false,
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=21000000.00000001",
+   "source": "ZIP-321 rules",
+   "why": "amount above 21 000 000 ZEC"
+  },
+  {
+   "id": "exactly-21m",
+   "valid": true,
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=21000000",
+   "source": "ZIP-321 rules",
+   "why": "maximum amount",
+   "expect": [
+    {
+     "index": 0,
+     "amount": "21000000"
+    }
+   ]
+  },
+  {
+   "id": "negative-amount",
+   "valid": false,
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=-1",
+   "source": "ZIP-321 rules",
+   "why": "negative amount"
+  },
+  {
+   "id": "index-9999",
+   "valid": true,
+   "uri": "zcash:?address.9999=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount.9999=1",
+   "source": "ZIP-321 rules",
+   "why": "largest paramindex, indexes need not be sequential",
+   "expect": [
+    {
+     "index": 9999,
+     "amount": "1"
+    }
+   ]
+  },
+  {
+   "id": "index-10000",
+   "valid": false,
+   "uri": "zcash:?address.10000=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+   "source": "ZIP-321 rules",
+   "why": "paramindex above 9999"
+  },
+  {
+   "id": "unknown-optional",
+   "valid": true,
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1&foo=bar",
+   "source": "ZIP-321 rules",
+   "why": "unknown optional parameter is ignored",
+   "expect": [
+    {
+     "index": 0,
+     "amount": "1"
+    }
+   ]
+  },
+  {
+   "id": "unknown-required",
+   "valid": false,
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1&req-foo=bar",
+   "source": "ZIP-321 rules",
+   "why": "unknown req- parameter must reject the URI"
+  },
+  {
+   "id": "memo-on-transparent",
+   "valid": false,
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1&memo=aGk",
+   "source": "ZIP-321 rules",
+   "why": "memo with a transparent address"
+  },
+  {
+   "id": "memo-padding",
+   "valid": false,
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?memo=aGk=",
+   "source": "ZIP-321 rules",
+   "why": "base64 padding \"=\" is not allowed"
+  },
+  {
+   "id": "memo-513-bytes",
+   "valid": false,
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?memo=QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB",
+   "source": "ZIP-321 rules",
+   "why": "memo longer than 512 bytes"
+  },
+  {
+   "id": "memo-512-bytes",
+   "valid": true,
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?memo=QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUE",
+   "source": "ZIP-321 rules",
+   "why": "memo of exactly 512 bytes",
+   "expect": [
+    {
+     "index": 0
+    }
+   ]
+  },
+  {
+   "id": "path-and-param",
+   "valid": false,
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+   "source": "ZIP-321 rules",
+   "why": "address both in path and as parameter"
+  },
+  {
+   "id": "label-unicode",
+   "valid": true,
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?label=%D0%9A%D0%BE%D1%84%D0%B5",
+   "source": "ZIP-321 rules",
+   "why": "percent-encoded UTF-8 label (Cyrillic \"Кофе\")",
+   "expect": [
+    {
+     "index": 0,
+     "label": "Кофе"
+    }
+   ]
+  },
+  {
+   "id": "unified-memo",
+   "valid": true,
+   "uri": "zcash:u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf?amount=0.5&memo=aGk",
+   "source": "ZIP-316 + ZIP-321",
+   "why": "memo to a Unified Address (official test vector address)",
+   "expect": [
+    {
+     "index": 0,
+     "amount": "0.5",
+     "memo": "hi"
+    }
+   ]
+  },
+  {
+   "id": "tex-no-memo",
+   "valid": true,
+   "uri": "zcash:textest1x56u6905yzdx32fdrhx4n62f6mr9dlye77rhed?amount=1",
+   "source": "ZIP-320 + ZIP-321",
+   "why": "payment to a TEX address",
+   "expect": [
+    {
+     "index": 0,
+     "amount": "1"
+    }
+   ]
+  },
+  {
+   "id": "tex-memo",
+   "valid": false,
+   "uri": "zcash:textest1x56u6905yzdx32fdrhx4n62f6mr9dlye77rhed?amount=1&memo=aGk",
+   "source": "ZIP-320 + ZIP-321",
+   "why": "memo to a TEX address (transparent-only)"
+  },
+  {
+   "id": "bad-checksum",
+   "valid": false,
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpu?amount=1",
+   "source": "zeckit",
+   "why": "address with a one-letter typo"
+  },
+  {
+   "id": "empty",
+   "valid": false,
+   "uri": "zcash:",
+   "source": "zeckit",
+   "why": "no payment at all"
+  },
+  {
+   "id": "wrong-scheme",
+   "valid": false,
+   "uri": "bitcoin:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+   "source": "zeckit",
+   "why": "not a zcash: URI"
+  },
+  {
+   "id": "viewing-key-prefix",
+   "valid": false,
+   "uri": "zcash:zxviewtestsapling1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+   "source": "zeckit",
+   "why": "a viewing-key-like string in place of an address"
+  }
+ ]
+}

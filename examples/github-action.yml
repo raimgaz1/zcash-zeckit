@@ -1,0 +1,15 @@
+# Copy to .github/workflows/zcash-secrets.yml in your repository.
+# Fails the build if a Zcash spending key, viewing key, WIF key or seed phrase is committed.
+name: zcash-secret-scan
+on: [push, pull_request]
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: git clone --depth 1 https://github.com/raimgaz1/zcash-zeckit /tmp/zeckit
+      - run: node /tmp/zeckit/bin/zeckit.mjs scan .
+      # optional: check your own ZIP-321 parser
+      # - run: node /tmp/zeckit/bin/zeckit.mjs conformance --cmd "node scripts/parse-uri.mjs"

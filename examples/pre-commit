@@ -1,0 +1,8 @@
+#!/bin/sh
+# Git pre-commit hook: copy to .git/hooks/pre-commit and `chmod +x` it.
+# Blocks a commit that contains a Zcash secret in the staged files.
+files=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$files" ] && exit 0
+# shellcheck disable=SC2086
+node "${ZECKIT:-./node_modules/zeckit/bin/zeckit.mjs}" scan $files || {
+  echo "Commit blocked: remove the secret (and move the funds if it was real)."; exit 1; }

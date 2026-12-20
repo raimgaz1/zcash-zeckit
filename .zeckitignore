@@ -1,0 +1,4 @@
+# Public, well-known test keys only (official zcash-test-vectors). Never list real files here.
+test/vectors-zip316.json
+# Deliberately leaky demo folder with dummy keys (no funds), used in the demo video
+examples/leaky-app/*
